@@ -10,13 +10,15 @@ namespace {
 using test::at;
 using test::playAll;
 
-TEST(Record, SerializesRulesAndMoves) {
+TEST(Record, SerializesRulesSeatsAndMoves) {
     Game game;
     playAll(game, {"K10", "L11", "N13"});
-    const std::string text = serialize(recordOf(game));
+    const std::string text = serialize(recordOf(game, {Seat::Human, Seat::Hard}));
     EXPECT_EQ(text,
               "pairbreaker 1\n"
               "rules tournament\n"
+              "black human\n"
+              "white hard\n"
               "moves K10 L11 N13\n");
 }
 
@@ -25,7 +27,7 @@ TEST(Record, RoundTripsALongGame) {
     for (int i = 0; i < 45; ++i) {
         ASSERT_EQ(game.play(Board::point(i * 7 % kCellCount)), MoveError::None);
     }
-    const GameRecord record = recordOf(game);
+    const GameRecord record = recordOf(game, {Seat::Easy, Seat::Medium});
     const auto parsed = parseRecord(serialize(record));
     ASSERT_TRUE(parsed) << parsed.error();
     EXPECT_EQ(*parsed, record);
@@ -37,7 +39,7 @@ TEST(Record, RoundTripsALongGame) {
 }
 
 TEST(Record, ReplayRebuildsCaptures) {
-    GameRecord record{.rules = {.tournament = false}, .moves = {}};
+    GameRecord record{.rules = {.tournament = false}, .seats = {}, .moves = {}};
     for (const char* move : {"A10", "B10", "T1", "C10", "D10"}) {
         record.moves.push_back(at(move));
     }
@@ -50,7 +52,7 @@ TEST(Record, ReplayRebuildsCaptures) {
 TEST(Record, StoresVariantAndSize) {
     Game game(Rules{.variant = Variant::Keryo, .size = 13});
     playAll(game, {"G7"});
-    const std::string text = serialize(recordOf(game));
+    const std::string text = serialize(recordOf(game, {Seat::Human, Seat::Easy}));
     EXPECT_NE(text.find("variant keryo\n"), std::string::npos);
     EXPECT_NE(text.find("size 13\n"), std::string::npos);
     const auto parsed = parseRecord(text);
@@ -89,6 +91,7 @@ TEST(Record, ReportsWhatIsWrong) {
     expectError("chess 1\n", "not a Pairbreaker save file");
     expectError("pairbreaker 2\n", "unsupported save version 2");
     expectError("pairbreaker 1\nrules fast\n", "line 2: rules must be");
+    expectError("pairbreaker 1\nblack robot\n", "unknown player 'robot'");
     expectError("pairbreaker 1\nmoves K10 Z99\n", "'Z99' is not a point");
     expectError("pairbreaker 1\ncolour red\n", "unknown keyword 'colour'");
 }
@@ -99,6 +102,13 @@ TEST(Record, ReplayStopsAtTheFirstIllegalMove) {
     const auto game = replay(record);
     ASSERT_FALSE(game);
     EXPECT_EQ(game.error(), "move 2 (K10): that point is already taken");
+}
+
+TEST(Seat, NamesRoundTrip) {
+    for (const Seat seat : {Seat::Human, Seat::Easy, Seat::Medium, Seat::Hard}) {
+        EXPECT_EQ(parseSeat(toString(seat)), seat);
+    }
+    EXPECT_FALSE(parseSeat("expert"));
 }
 
 }  // namespace

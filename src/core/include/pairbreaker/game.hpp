@@ -68,6 +68,10 @@ public:
     [[nodiscard]] MoveError check(Point p) const;
     [[nodiscard]] bool isLegal(Point p) const { return check(p) == MoveError::None; }
 
+    [[nodiscard]] int capturesAt(Point p, Player player) const;
+    [[nodiscard]] bool makesFive(Point p, Player player) const;
+    [[nodiscard]] bool winsAt(Point p, Player player) const;
+
     MoveError play(Point p);
     bool undo();
 

@@ -17,8 +17,31 @@ std::unexpected<std::string> fail(int line, const std::string& message) {
 
 }  // namespace
 
-GameRecord recordOf(const Game& game) {
-    GameRecord record{.rules = game.rules(), .moves = {}};
+std::string_view toString(Seat seat) {
+    switch (seat) {
+        case Seat::Human:
+            return "human";
+        case Seat::Easy:
+            return "easy";
+        case Seat::Medium:
+            return "medium";
+        case Seat::Hard:
+            return "hard";
+    }
+    return "human";
+}
+
+std::optional<Seat> parseSeat(std::string_view text) {
+    for (const Seat seat : {Seat::Human, Seat::Easy, Seat::Medium, Seat::Hard}) {
+        if (text == toString(seat)) {
+            return seat;
+        }
+    }
+    return std::nullopt;
+}
+
+GameRecord recordOf(const Game& game, std::array<Seat, 2> seats) {
+    GameRecord record{.rules = game.rules(), .seats = seats, .moves = {}};
     record.moves.reserve(game.history().size());
     for (const Move& move : game.history()) {
         record.moves.push_back(move.point);
@@ -35,6 +58,8 @@ std::string serialize(const GameRecord& record) {
     if (record.rules.size != kMaxSize) {
         out += "size " + std::to_string(record.rules.size) + '\n';
     }
+    out += "black " + std::string(toString(record.seats[0])) + '\n';
+    out += "white " + std::string(toString(record.seats[1])) + '\n';
     out += "moves";
     for (std::size_t i = 0; i < record.moves.size(); ++i) {
         out += (i > 0 && i % 20 == 0) ? "\nmoves " : " ";
@@ -93,6 +118,14 @@ std::expected<GameRecord, std::string> parseRecord(std::string_view text) {
                 return fail(number, "board size must be between " + std::to_string(kMinSize) +
                                         " and " + std::to_string(kMaxSize));
             }
+        } else if (key == "black" || key == "white") {
+            std::string value;
+            words >> value;
+            const auto seat = parseSeat(value);
+            if (!seat) {
+                return fail(number, "unknown player '" + value + "'");
+            }
+            record.seats[key == "black" ? 0 : 1] = *seat;
         } else if (key == "moves") {
             std::string word;
             while (words >> word) {

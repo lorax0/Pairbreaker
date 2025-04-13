@@ -40,6 +40,10 @@ endif()
 
 add_subdirectory(src/core)
 
+if(NOT EMSCRIPTEN)
+    add_subdirectory(tools)
+endif()
+
 if(PAIRBREAKER_BUILD_TESTS AND NOT EMSCRIPTEN)
     enable_testing()
     add_subdirectory(tests)

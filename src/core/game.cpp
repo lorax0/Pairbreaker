@@ -55,6 +55,46 @@ MoveError Game::check(Point p) const {
     return MoveError::None;
 }
 
+int Game::capturesAt(Point p, Player player) const {
+    const Stone own = stoneOf(player);
+    const Stone enemy = stoneOf(opponent(player));
+    int stones = 0;
+    for (const Point d : kDirections) {
+        for (int length = 2; length <= rules_.longestCapture(); ++length) {
+            bool flanked = board_.atOrEmpty(p + (length + 1) * d) == own;
+            for (int i = 1; flanked && i <= length; ++i) {
+                flanked = board_.atOrEmpty(p + i * d) == enemy;
+            }
+            if (flanked) {
+                stones += length;
+            }
+        }
+    }
+    return stones;
+}
+
+bool Game::makesFive(Point p, Player player) const {
+    const Stone own = stoneOf(player);
+    for (const Point axis : kAxes) {
+        int count = 1;
+        for (Point q = p + axis; board_.atOrEmpty(q) == own; q = q + axis) {
+            ++count;
+        }
+        for (Point q = p - axis; board_.atOrEmpty(q) == own; q = q - axis) {
+            ++count;
+        }
+        if (count >= kRowToWin) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Game::winsAt(Point p, Player player) const {
+    return makesFive(p, player) ||
+           captures(player) + capturesAt(p, player) >= rules_.capturesToWin();
+}
+
 MoveError Game::play(Point p) {
     if (const MoveError error = check(p); error != MoveError::None) {
         return error;

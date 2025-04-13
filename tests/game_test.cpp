@@ -270,5 +270,13 @@ TEST(SmallBoard, CapturesStopAtTheEdge) {
     EXPECT_EQ(edge.captures(Player::Black), 0);
 }
 
+TEST(Game, WinsAtSeesFivesAndCaptureWins) {
+    Game game = freeGame({"C3", "P15", "D3", "P17", "E3", "R15", "F3", "R17"});
+    EXPECT_TRUE(game.makesFive(at("G3"), Player::Black));
+    EXPECT_TRUE(game.winsAt(at("B3"), Player::Black));
+    EXPECT_FALSE(game.winsAt(at("H3"), Player::Black));
+    EXPECT_EQ(game.capturesAt(at("Q16"), Player::Black), 0);
+}
+
 }  // namespace
 }  // namespace pairbreaker

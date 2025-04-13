@@ -1,4 +1,5 @@
 add_library(pairbreaker_core
+    ai.cpp
     board.cpp
     game.cpp
     notation.cpp

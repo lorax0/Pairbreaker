@@ -10,6 +10,7 @@ set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(pairbreaker_tests
+    ai_test.cpp
     game_test.cpp
     notation_test.cpp
     record_test.cpp
