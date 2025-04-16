@@ -1,7 +1,7 @@
 # Pairbreaker
 
-Pairbreaker is a five-in-a-row board game with captures, written in C++23, with a bot based on
-alpha-beta search.
+Pairbreaker is a five-in-a-row board game with captures, written in C++23. It runs in the terminal,
+with a bot based on alpha-beta search.
 
 ## Rules
 
@@ -10,15 +10,15 @@ capture a pair by surrounding two enemy stones in a line: `X O O X`. Placing you
 two enemy stones (`X O _ X`) does not get it captured.
 
 By default the tournament rule is on: Black's first stone goes on the centre, and Black's second
-stone has to be at least 3 points away from it.
+stone has to be at least 3 points away from it. `--free` turns it off.
 
 There are two variants:
 
 - **Classic**: pairs can be captured, and ten captured stones win
-- **Keryo**: three stones can be captured too (`X O O O X`), and fifteen captured
+- **Keryo** (`--keryo`): three stones can be captured too (`X O O O X`), and fifteen captured
   stones win
 
-The board can be anything from 9×9 to 19×19.
+The board can be anything from 9×9 to 19×19 (`--size 13`).
 
 ## Building
 
@@ -31,6 +31,44 @@ ctest --preset release
 ```
 
 The `debug` preset builds with AddressSanitizer and UBSan.
+
+## Usage
+
+```bash
+pairbreaker                                # you as Black against the medium bot
+pairbreaker --white hard --think 2000
+pairbreaker --keryo --size 13
+pairbreaker --black hard --white medium    # bot against bot
+pairbreaker --load pairbreaker-save.txt
+```
+
+Moves are entered as coordinates, like `K10`. The other commands are `undo`, `hint`,
+`save [file]`, `load file`, `new` and `quit`. `pairbreaker --help` lists all the options.
+
+```
+     A B C D E F G H J K L M N O P Q R S T
+ 11  . . . . . . . . . . . . . . . . . . .  11
+ 10  . . . + . . . . O X . . X(O). + . . .  10
+  9  . . . . . . . . . . . . . . . . . . .   9
+
+  Black X  human  captures 0/10
+  White O  medium bot  captures 0/10
+
+White played O10.
+Black X to move:
+```
+
+The save file is a short text file with the moves only:
+
+```
+pairbreaker 1
+rules tournament
+variant keryo
+size 13
+black human
+white hard
+moves G7 H8 K10 H6
+```
 
 ## Bot
 

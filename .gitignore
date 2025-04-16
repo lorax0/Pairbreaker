@@ -7,3 +7,6 @@
 /.vs/
 /.vscode/
 *.user
+
+# Saved games
+pairbreaker-save.txt

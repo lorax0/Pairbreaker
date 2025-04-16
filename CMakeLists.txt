@@ -41,6 +41,7 @@ endif()
 add_subdirectory(src/core)
 
 if(NOT EMSCRIPTEN)
+    add_subdirectory(src/cli)
     add_subdirectory(tools)
 endif()
 
