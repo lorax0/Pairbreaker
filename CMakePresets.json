@@ -20,6 +20,15 @@
         "PAIRBREAKER_SANITIZE": "ON",
         "PAIRBREAKER_WARNINGS_AS_ERRORS": "ON"
       }
+    },
+    {
+      "name": "web",
+      "displayName": "WebAssembly (run through emcmake)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/web",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -30,6 +39,10 @@
     {
       "name": "debug",
       "configurePreset": "debug"
+    },
+    {
+      "name": "web",
+      "configurePreset": "web"
     }
   ],
   "testPresets": [

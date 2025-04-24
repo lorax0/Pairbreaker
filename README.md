@@ -1,7 +1,7 @@
 # Pairbreaker
 
-Pairbreaker is a five-in-a-row board game with captures, written in C++23. It runs in the terminal,
-with a bot based on alpha-beta search.
+Pairbreaker is a five-in-a-row board game with captures, written in C++23. It runs in the terminal
+and in the browser (the same code compiled to WebAssembly), with a bot based on alpha-beta search.
 
 ## Rules
 
@@ -31,6 +31,14 @@ ctest --preset release
 ```
 
 The `debug` preset builds with AddressSanitizer and UBSan.
+
+To build and serve the browser version locally:
+
+```bash
+emcmake cmake --preset web
+cmake --build --preset web
+python3 -m http.server -d build/web/site 8000
+```
 
 ## Usage
 
@@ -69,6 +77,9 @@ black human
 white hard
 moves G7 H8 K10 H6
 ```
+
+In the browser version you can also pick the variant and board size. Your results against each
+bot are kept in the browser's local storage.
 
 ## Bot
 

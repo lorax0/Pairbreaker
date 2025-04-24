@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pairbreaker</title>
+  <meta name="description" content="Pairbreaker: five in a row with captures, in the browser, against a C++ alpha-beta bot compiled to WebAssembly.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Pairbreaker</h1>
+    <p>Five in a row, or enough captures.</p>
+  </header>
+
+  <main class="layout">
+    <section class="board-area" aria-label="Board">
+      <canvas id="board" width="760" height="760" aria-describedby="status"></canvas>
+      <form id="move-form" class="move-form" autocomplete="off">
+        <label for="move-input">Play at</label>
+        <input id="move-input" name="move" placeholder="K10" maxlength="3" spellcheck="false">
+        <button type="submit">Place</button>
+      </form>
+    </section>
+
+    <aside class="panel">
+      <div class="players">
+        <div class="player" id="player-0">
+          <span class="stone black" aria-hidden="true"></span>
+          <div>
+            <strong>Black</strong>
+            <span class="seat" id="seat-0">You</span>
+          </div>
+          <span class="captured" id="captured-0"><span class="capbar"><i id="capbar-0"></i></span><span id="captures-0">0/10</span></span>
+        </div>
+        <div class="player" id="player-1">
+          <span class="stone white" aria-hidden="true"></span>
+          <div>
+            <strong>White</strong>
+            <span class="seat" id="seat-1">Medium bot</span>
+          </div>
+          <span class="captured" id="captured-1"><span class="capbar"><i id="capbar-1"></i></span><span id="captures-1">0/10</span></span>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+
+      <div class="actions">
+        <button id="undo" type="button">Undo</button>
+        <button id="hint" type="button">Hint</button>
+        <button id="new" type="button" class="primary">New game</button>
+      </div>
+
+      <form id="setup" class="setup">
+        <label>Opponent
+          <select name="opponent">
+            <option value="1">Easy bot</option>
+            <option value="2" selected>Medium bot</option>
+            <option value="3">Hard bot</option>
+            <option value="0">Second player on this device</option>
+          </select>
+        </label>
+        <label>You play
+          <select name="side">
+            <option value="0" selected>Black (moves first)</option>
+            <option value="1">White</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>Rules
+            <select name="variant">
+              <option value="classic" selected>Classic</option>
+              <option value="keryo">Keryo</option>
+            </select>
+          </label>
+          <label>Board
+            <select name="size">
+              <option value="19" selected>19 × 19</option>
+              <option value="15">15 × 15</option>
+              <option value="13">13 × 13</option>
+            </select>
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="tournament" checked>
+          Tournament rule
+        </label>
+      </form>
+
+      <section class="moves-box">
+        <h2>Moves</h2>
+        <ol id="moves" class="moves"></ol>
+      </section>
+
+      <section class="stats-box">
+        <h2>Your results</h2>
+        <table class="stats">
+          <thead><tr><th>Opponent</th><th>Won</th><th>Lost</th><th>Drawn</th></tr></thead>
+          <tbody id="stats"></tbody>
+        </table>
+        <button id="reset-stats" type="button" class="link">Reset</button>
+      </section>
+
+      <div class="files">
+        <button id="save" type="button">Save game</button>
+        <label class="button" for="load">Load game</label>
+        <input id="load" type="file" accept=".txt,text/plain" hidden>
+      </div>
+
+      <details class="rules">
+        <summary>Rules</summary>
+        <ul>
+          <li>Players take turns placing stones on the intersections. Black moves first.</li>
+          <li>Five or more stones in a row (across, down or diagonally) win.</li>
+          <li>Flank exactly two enemy stones with your own (X O O X) to capture them. Ten captured stones also win.</li>
+          <li>Keryo: three stones in a row can be captured too (X O O O X), and you need fifteen captured stones.</li>
+          <li>Moving into a flanked gap is safe: only the player who moves captures.</li>
+          <li>Tournament rule: Black opens on the centre point and Black's second stone must be at least three points from it.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="bottom">
+    Game rules and bot written in C++23 and compiled to WebAssembly.
+    <a href="https://gitlab.com/lorax0/pairbreaker">Source code</a>
+  </footer>
+</body>
+</html>

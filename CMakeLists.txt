@@ -40,7 +40,9 @@ endif()
 
 add_subdirectory(src/core)
 
-if(NOT EMSCRIPTEN)
+if(EMSCRIPTEN)
+    add_subdirectory(src/web)
+else()
     add_subdirectory(src/cli)
     add_subdirectory(tools)
 endif()
