@@ -29,6 +29,29 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "fuzz",
+      "displayName": "libFuzzer targets (Clang)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/fuzz",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "PAIRBREAKER_FUZZ": "ON",
+        "PAIRBREAKER_SANITIZE": "ON",
+        "PAIRBREAKER_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "coverage",
+      "displayName": "Coverage (GCC)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PAIRBREAKER_COVERAGE": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -43,6 +66,14 @@
     {
       "name": "web",
       "configurePreset": "web"
+    },
+    {
+      "name": "fuzz",
+      "configurePreset": "fuzz"
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage"
     }
   ],
   "testPresets": [
@@ -56,6 +87,13 @@
     {
       "name": "debug",
       "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
       "output": {
         "outputOnFailure": true
       }

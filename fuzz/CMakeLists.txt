@@ -1,0 +1,6 @@
+foreach(target record_fuzz game_fuzz)
+    add_executable(${target} ${target}.cpp)
+    target_link_libraries(${target} PRIVATE pairbreaker::core pairbreaker_warnings)
+    target_compile_options(${target} PRIVATE -fsanitize=fuzzer)
+    target_link_options(${target} PRIVATE -fsanitize=fuzzer)
+endforeach()

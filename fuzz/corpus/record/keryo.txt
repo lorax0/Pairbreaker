@@ -1,0 +1,7 @@
+pairbreaker 1
+rules free
+variant keryo
+size 13
+black easy
+white medium
+moves G7 H8 A1

@@ -1,7 +1,15 @@
 # Pairbreaker
 
+[![pipeline](https://gitlab.com/lorax0/pairbreaker/badges/main/pipeline.svg)](https://gitlab.com/lorax0/pairbreaker/-/pipelines)
+[![coverage](https://gitlab.com/lorax0/pairbreaker/badges/main/coverage.svg)](https://gitlab.com/lorax0/pairbreaker/-/pipelines)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Pairbreaker is a five-in-a-row board game with captures, written in C++23. It runs in the terminal
 and in the browser (the same code compiled to WebAssembly), with a bot based on alpha-beta search.
+
+**[Play in the browser](https://lorax0.gitlab.io/pairbreaker/)**
+
+![Gameplay](docs/gameplay.gif)
 
 ## Rules
 
@@ -30,7 +38,14 @@ cmake --build --preset release
 ctest --preset release
 ```
 
-The `debug` preset builds with AddressSanitizer and UBSan.
+The other presets:
+
+| Preset | What it builds |
+|---|---|
+| `debug` | AddressSanitizer + UBSan. The bot also checks its incremental score and hash against a full recount. |
+| `coverage` | coverage instrumentation for gcovr |
+| `fuzz` | libFuzzer targets (needs Clang) |
+| `web` | the browser version (run with `emcmake`) |
 
 To build and serve the browser version locally:
 
@@ -129,3 +144,48 @@ is the bot from the first version of this project, which put stones on random po
 
 A pairing that ends 40:0 says little about the exact gap. The ratings come from a maximum
 likelihood fit with one virtual draw per pairing, which keeps them finite.
+
+## Tests
+
+- `tests/`: GoogleTest tests for the rules, both variants, small boards, notation, save files, the
+  bot, VCF and the hashing. About 97% line coverage of `src/core`.
+- `fuzz/`: two libFuzzer targets. One feeds random text to the save file parser and checks that
+  anything it accepts survives a save and load. The other plays random moves and undos on random
+  rules and checks the stone counts.
+- `e2e/`: Playwright tests of the browser version in Chromium and Firefox. They cover moves,
+  undo, hints, captures, Keryo, 13×13, saving, loading and the results table.
+
+```bash
+cd e2e && npm ci && npx playwright install && npx playwright test
+```
+
+## Project structure
+
+```
+src/core   rules, notation, save files, bot
+src/cli    terminal game
+src/web    WebAssembly bindings (embind)
+web        browser page, canvas board, Web Worker for the bot
+tools      pairbreaker-arena
+tests      GoogleTest tests
+fuzz       libFuzzer targets and seed corpus
+e2e        Playwright tests
+cmake      MinGW toolchain for the Windows build
+```
+
+## CI
+
+The GitLab CI pipeline runs:
+
+- **Checks:** clang-format and clang-tidy.
+- **Tests:** GCC, Clang, and the sanitizers. Coverage is reported with gcovr, and both fuzzers
+  run for a minute each.
+- **Builds:** a Linux binary, a Windows `.exe` and the browser version. The Playwright tests run
+  against the browser build.
+- **Deploy:** the browser version goes to GitLab Pages.
+
+The arena is a manual job. A `vX.Y.Z` tag creates a release with both binaries.
+
+## License
+
+[MIT](LICENSE)

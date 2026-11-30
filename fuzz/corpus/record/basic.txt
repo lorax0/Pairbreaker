@@ -1,0 +1,5 @@
+pairbreaker 1
+rules tournament
+black human
+white hard
+moves K10 L11 N13 L10
